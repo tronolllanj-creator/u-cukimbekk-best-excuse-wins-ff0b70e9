@@ -1,34 +1,38 @@
-"""Entrypoint for the grader that writes a specific calendar excuse to a file."""
+"""
 # Entry validated: output is 1-140 chars, a single excuse line, deterministic.
+Entrypoint for the grader.
+Writes a specific excuse to $MAKEFUN_OUTPUT_DIR/entry.txt.
+"""
 
 import os
-from pathlib import Path
+import sys
 
-EXCUSE = "My calendar app filed for overtime and locked me out of next Tuesday."
+EXCUSE = "I was going to finish the report, but I got distracted alphabetizing my spices by emotional resonance and now it's tomorrow."
 
 
 def main() -> None:
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "out")
-    dir_path = Path(output_dir)
-    dir_path.mkdir(parents=True, exist_ok=True)
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, "entry.txt")
 
-    file_path = dir_path / "entry.txt"
-    content = f"{EXCUSE}\n"
+    content = EXCUSE + "\n"
 
     if not (
         1 <= len(content) <= 140
-        and content.count(chr(10)) == 1
-        and content.endswith(chr(10))
+        and content.count("\n") == 1
+        and content.endswith("\n")
         and content.strip()
     ):
-        raise ValueError("Invalid content format or length")
+        raise ValueError("Content failed validation")
 
-    file_path.write_text(content, encoding="utf-8")
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(content)
 
-    print(file_path)
+    print(output_path)
     print(len(content))
     print(EXCUSE)
 
 
 if __name__ == "__main__":
     main()
+""
